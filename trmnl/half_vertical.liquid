@@ -1,0 +1,21 @@
+<div class="layout">
+  <div class="columns">
+    <div class="column">
+      <div class="markdown gap--large">
+        <div class="richtext richtext--center gap--large">
+          <div class="content content--large --center gap text--center">
+            <span class="value value--xxxlarge" data-value-fit="true" data-value-fit-max-height="340">
+              <p class="text--black"> {{ data.me[0].user_books[0].reading_journals[0].entry }}</p>
+            </span>
+            {% if location != "" %}<span class="label label--small">{{ location }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="title_bar">
+  <img class="image" src="https://usetrmnl.com/images/plugins/trmnl--render.svg">
+  <span class="title">{{ data.me[0].user_books[0].book.title }} -  {{ data.me[0].user_books[0].book.contributions[0].author.name }}</span>
+</div>
