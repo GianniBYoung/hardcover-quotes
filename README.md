@@ -28,6 +28,13 @@ ps. add me on hardcover 🤓 [https://hardcover.app/@countmancy](https://hardcov
 
 ![Hardcover Quotes Screenshot](assets/lolcat.png)
 
+## TRMNL Plugin
+[`trmnl/`](trmnl) contains a private [TRMNL](https://usetrmnl.com) plugin that shows your latest Hardcover quote (with its page or percent location) on an e-ink display. It polls the Hardcover API directly, so `hcq` is not needed.
+
+1. Create a private plugin in TRMNL using the polling strategy and settings from [`trmnl/settings.yml`](trmnl/settings.yml)
+2. Paste each `.liquid` file into the matching tab of the markup editor
+3. Set your Hardcover API key in the plugin's `API Key` field (never commit it)
+
 ## Configuration Options
 ### Environmental Variables
 - `HARDCOVER_API_TOKEN` -> required to set be able to access your profile and retrieve quotes

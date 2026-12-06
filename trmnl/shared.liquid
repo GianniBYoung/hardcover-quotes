@@ -1,0 +1,7 @@
+{% assign pos = data.me[0].user_books[0].reading_journals[0].metadata.position %}
+{% assign location = "" %}
+{% if pos.type == "pages" and pos.value %}
+  {% capture location %}p. {{ pos.value }}{% if pos.possible %} of {{ pos.possible }}{% endif %}{% endcapture %}
+{% elsif pos.percent %}
+  {% capture location %}{{ pos.percent | round }}%{% endcapture %}
+{% endif %}

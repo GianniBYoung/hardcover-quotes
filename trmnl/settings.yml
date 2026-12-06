@@ -1,0 +1,27 @@
+---
+strategy: polling
+no_screen_padding: 'no'
+dark_mode: 'no'
+static_data: ''
+polling_verb: post
+framework_version: 2.3.7
+serverless_language:
+refresh_interval_floor:
+polling_url: https://api.hardcover.app/v1/graphql
+polling_headers: authorization={{ api_key }}&content-type=application/json
+polling_body: "{\r\n  \"query\": \"query MyQuery { me { username,   user_books( order_by: {reading_journal_summary: {last_updated_at: desc}}  where: {reading_journals: {entry: {_is_null: false}, event: {_eq: \\\"quote\\\"}}}  limit: 1  ) { book {title contributions {  author { name } } }reading_journals(   limit: 1       order_by: {updated_at: desc}      where: {event: {_eq: \\\"quote\\\"}}     ) {  entry metadata     } } }}\"\r\n}"
+id: 84359
+custom_fields:
+- keyname: creator_info
+  name: Latest hardcover.app quote
+  field_type: author_bio
+  description: Print your latest highlight from hardcover.app.
+  github_url: https://github.com/GianniBYoung
+  hardcover_url: https://hardcover.app/@countmancy
+- keyname: api_key
+  field_type: string
+  name: API Key
+  description: Get your API key from <a href="https://hardcover.app/account/api" class="underline" target="_blank">Hardcover api</a>
+name: Latest Hardcover Quote
+description:
+refresh_interval: 1440
