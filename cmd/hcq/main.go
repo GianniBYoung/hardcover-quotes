@@ -27,6 +27,33 @@ type PrettyQuote struct {
 	HardcoverUser        string `json:"user"`
 	HardcoverFlair       string `json:"flair"`
 	HardcoverProfileLink string `json:"profile_link"`
+	Location             string `json:"location"`
+}
+
+type Position struct {
+	Type     *string  `json:"type"`
+	Value    *float64 `json:"value"`
+	Percent  *float64 `json:"percent"`
+	Possible *float64 `json:"possible"`
+}
+
+// formatLocation renders a journal entry's position as a human-readable string,
+// e.g. "p. 11 of 464" or "26%". Returns "" when no location is set.
+func formatLocation(pos *Position) string {
+	if pos == nil {
+		return ""
+	}
+	if pos.Value != nil && pos.Type != nil && *pos.Type == "pages" {
+		loc := fmt.Sprintf("p. %d", int(*pos.Value))
+		if pos.Possible != nil && *pos.Possible > 0 {
+			loc += fmt.Sprintf(" of %d", int(*pos.Possible))
+		}
+		return loc
+	}
+	if pos.Percent != nil {
+		return fmt.Sprintf("%.0f%%", *pos.Percent)
+	}
+	return ""
 }
 
 type Response struct {
@@ -37,7 +64,10 @@ type Response struct {
 		Book_count   int    `json:"books_count"`
 		Quoted_books []struct {
 			Reading_journals []struct {
-				Quote string `json:"entry"`
+				Quote    string `json:"entry"`
+				Metadata struct {
+					Position *Position `json:"position"`
+				} `json:"metadata"`
 			} `json:"reading_journals"`
 			Book struct {
 				Book_id       int    `json:"id"`
@@ -96,6 +126,7 @@ func queryUserInfo(
 			reading_journals(where: {event: {_eq: "quote"}}) {
 				entry
 				event
+				metadata
 			}
 			book {
 				id
@@ -141,16 +172,27 @@ func init() {
 func printQuote(quote PrettyQuote) {
 	var b strings.Builder
 
-	b.WriteString(quote.BookTitle + " - " + quote.BookSubTitle)
+	b.WriteString(quote.BookTitle)
+	b.WriteString(" - ")
+	b.WriteString(quote.BookSubTitle)
 
 	b.WriteString("\n")
-	b.WriteString("\tby " + quote.BookAuthor)
+	b.WriteString("\tby ")
+	b.WriteString(quote.BookAuthor)
 	b.WriteString("\n\n~~~~~~~~~~~~~~~\n")
 	b.WriteString(quote.Quote)
-	b.WriteString("\n~~~~~~~~~~~~~~~\n\n")
-	b.WriteString(
-		quote.HardcoverUser + " - " + quote.HardcoverFlair + " - " + quote.HardcoverProfileLink,
-	)
+	b.WriteString("\n~~~~~~~~~~~~~~~\n")
+	if quote.Location != "" {
+		b.WriteString("\t(")
+		b.WriteString(quote.Location)
+		b.WriteString(")\n")
+	}
+	b.WriteString("\n")
+	b.WriteString(quote.HardcoverUser)
+	b.WriteString(" - ")
+	b.WriteString(quote.HardcoverFlair)
+	b.WriteString(" - ")
+	b.WriteString(quote.HardcoverProfileLink)
 	fmt.Println(b.String())
 
 }
@@ -202,7 +244,8 @@ func main() {
 	}
 
 	log.Infof("Finding random quote from %s", random_book.Book_title)
-	quote := strings.TrimSpace(journals[rand.Intn(len(journals))].Quote)
+	journal := journals[rand.Intn(len(journals))]
+	quote := strings.TrimSpace(journal.Quote)
 
 	author := "Unknown Author"
 	if len(random_book.Contributions) > 0 && random_book.Contributions[0].Author.Name != "" {
@@ -217,6 +260,7 @@ func main() {
 		HardcoverUser:        user.Username,
 		HardcoverFlair:       user.Flair,
 		HardcoverProfileLink: fmt.Sprintf("https://hardcover.app/@%s", user.Username),
+		Location:             formatLocation(journal.Metadata.Position),
 	}
 
 	printQuote(exportedQuote)
