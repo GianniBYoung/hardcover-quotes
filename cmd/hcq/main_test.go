@@ -57,3 +57,25 @@ func TestVerifyUser(t *testing.T) {
 	t.Logf("User: %s", user_info_response.Me[0].Username)
 
 }
+
+func TestFormatLocation(t *testing.T) {
+	str := func(s string) *string { return &s }
+	num := func(f float64) *float64 { return &f }
+
+	cases := []struct {
+		name string
+		pos  *Position
+		want string
+	}{
+		{"nil", nil, ""},
+		{"empty", &Position{}, ""},
+		{"pages", &Position{Type: str("pages"), Value: num(11), Percent: num(2), Possible: num(464)}, "p. 11 of 464"},
+		{"pages no total", &Position{Type: str("pages"), Value: num(11)}, "p. 11"},
+		{"percent only", &Position{Percent: num(25.6), Possible: num(96)}, "26%"},
+	}
+	for _, c := range cases {
+		if got := formatLocation(c.pos); got != c.want {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+}

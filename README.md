@@ -15,6 +15,7 @@ ps. add me on hardcover 🤓 [https://hardcover.app/@countmancy](https://hardcov
 ## Usage and Applications
 - `hcq` will output a formatted string to `stdout`
 - A webhook will be sent if the env var `HCQ_WEBHOOK_URL` is set
+- If the quote has a location set in your reading journal it is printed below the quote (e.g. `p. 11 of 464` or `26%`) and included as `location` in the webhook payload
 ![Hardcover Quotes Screenshot](assets/standard.png)
 - Pipe it to `lolcat` or `cowsay` for more fun!
 - Set the MOTD(message of the day)
