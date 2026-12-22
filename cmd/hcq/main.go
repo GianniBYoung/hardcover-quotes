@@ -88,15 +88,13 @@ func (q PrettyQuote) sendWebhook(url string) error {
 		MergeVariables PrettyQuote `json:"merge_variables"`
 	}{MergeVariables: q})
 	if err != nil {
-		log.Error("json_marshal_error", "Error marshalling PrettyQuote to JSON", err)
-		return err
+		return fmt.Errorf("marshalling quote to JSON: %w", err)
 	}
 
 	client := &http.Client{Timeout: 10 * time.Second}
 	resp, err := client.Post(url, "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
-		log.Error("http_post_error", "Error sending webhook", err)
-		return err
+		return fmt.Errorf("posting webhook: %w", err)
 	}
 	defer resp.Body.Close()
 
@@ -173,8 +171,10 @@ func printQuote(quote PrettyQuote) {
 	var b strings.Builder
 
 	b.WriteString(quote.BookTitle)
-	b.WriteString(" - ")
-	b.WriteString(quote.BookSubTitle)
+	if quote.BookSubTitle != "" {
+		b.WriteString(" - ")
+		b.WriteString(quote.BookSubTitle)
+	}
 
 	b.WriteString("\n")
 	b.WriteString("\tby ")
@@ -268,7 +268,9 @@ func main() {
 	webhookURL := os.Getenv("HCQ_WEBHOOK_URL")
 	if webhookURL != "" {
 		if err := exportedQuote.sendWebhook(webhookURL); err != nil {
-			log.Error("webhook_error", "Error sending webhook", err)
+			log.Error("error sending webhook", "err", err)
+			os.Exit(1)
 		}
+		log.Info("webhook sent", "url", webhookURL)
 	}
 }
